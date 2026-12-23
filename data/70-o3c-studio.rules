@@ -1,0 +1,2 @@
+# Let the logged-in user configure a SayoDevice O3C without root.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="8089", ATTRS{idProduct}=="0009", TAG+="uaccess"

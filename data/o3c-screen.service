@@ -1,0 +1,11 @@
+[Unit]
+Description=SayoDevice O3C screen animation and command keys
+Documentation=https://github.com/ppcharcoal/o3c
+
+[Service]
+ExecStart=/usr/bin/o3c-studio service
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=O3C Studio
+Comment=Customise the SayoDevice O3C keypad
+Exec=o3c-studio
+Icon=o3c-studio
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=sayo;sayodevice;o3c;keypad;macropad;osu;
+StartupWMClass=o3c-studio

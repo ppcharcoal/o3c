@@ -1,0 +1,12 @@
+post_install() {
+  # Give access to a keypad that is already plugged in.
+  udevadm control --reload 2>/dev/null
+  udevadm trigger --subsystem-match=hidraw 2>/dev/null
+  echo "Open \"O3C Studio\" from your launcher, or run: o3c-studio"
+}
+
+post_upgrade() {
+  udevadm control --reload 2>/dev/null
+  udevadm trigger --subsystem-match=hidraw 2>/dev/null
+  true
+}

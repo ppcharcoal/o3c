@@ -1,0 +1,24 @@
+# Build from a checkout:  cd packaging && makepkg -si
+pkgname=o3c-studio
+pkgver=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "${startdir:-.}/../o3c/__init__.py")
+pkgrel=1
+pkgdesc="Customise the SayoDevice O3C keypad: screen animations, keys, lights and rapid trigger"
+arch=(any)
+url="https://github.com/ppcharcoal/o3c"
+license=(MIT)
+depends=(python python-numpy python-pillow pyside6 qt6-wayland qt6-svg ffmpeg fontconfig systemd hicolor-icon-theme)
+install=o3c-studio.install
+
+package() {
+  cd "$startdir/.."
+  # Kept out of site-packages so a new Python version does not break it.
+  install -d "$pkgdir/usr/share/o3c-studio/o3c/ui"
+  install -m644 o3c/*.py "$pkgdir/usr/share/o3c-studio/o3c/"
+  install -m644 o3c/ui/*.py "$pkgdir/usr/share/o3c-studio/o3c/ui/"
+  install -Dm755 data/o3c-studio "$pkgdir/usr/bin/o3c-studio"
+  install -Dm644 data/70-o3c-studio.rules -t "$pkgdir/usr/lib/udev/rules.d/"
+  install -Dm644 data/o3c-screen.service -t "$pkgdir/usr/lib/systemd/user/"
+  install -Dm644 data/o3c-studio.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 data/o3c-studio.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

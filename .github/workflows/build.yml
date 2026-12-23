@@ -1,0 +1,59 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed base-devel git github-cli python-pytest desktop-file-utils ttf-dejavu
+      - uses: actions/checkout@v4
+      - name: Build the package
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chown -R builder .
+          cd packaging
+          sudo -u builder makepkg -s --noconfirm
+          mv o3c-studio-*.pkg.tar.zst ../o3c-studio.pkg.tar.zst
+      - name: Install it
+        run: pacman -U --noconfirm ./o3c-studio.pkg.tar.zst
+      - name: Test
+        run: |
+          python -m pytest -q -p no:cacheprovider
+          cd /
+          o3c-studio --version
+          o3c-studio info 2>&1 | grep -i "not found"
+          status=0; QT_QPA_PLATFORM=offscreen timeout 8 o3c-studio --demo || status=$?; test "$status" = 124
+          test -e /usr/lib/qt6/plugins/platforms/libqwayland.so -o -e /usr/lib/qt6/plugins/platforms/libqwayland-generic.so
+          desktop-file-validate /usr/share/applications/o3c-studio.desktop
+          udevadm verify /usr/lib/udev/rules.d/70-o3c-studio.rules
+          systemd-analyze verify --user --man=no /usr/lib/systemd/user/o3c-screen.service
+      - uses: actions/upload-artifact@v4
+        with:
+          name: o3c-studio
+          path: o3c-studio.pkg.tar.zst
+      - name: Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$(o3c-studio --version)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" o3c-studio.pkg.tar.zst --clobber
+          else
+            gh release create "$tag" o3c-studio.pkg.tar.zst --target "$GITHUB_SHA" --title "O3C Studio $tag" --generate-notes
+          fi
