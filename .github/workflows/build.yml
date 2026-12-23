@@ -33,6 +33,8 @@ jobs:
       - name: Test
         run: |
           python -m pytest -q -p no:cacheprovider
+          python tests/check_workshop_online.py
+          test -e /usr/share/o3c-studio/o3c/workshop.json
           cd /
           o3c-studio --version
           o3c-studio info 2>&1 | grep -i "not found"

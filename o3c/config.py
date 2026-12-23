@@ -25,6 +25,12 @@ class Screen:
     """What to show on the keypad screen."""
     source: str = "file"  # file, clock, rainbow, stars
     path: str = ""
+    # Shown while a key is held. An empty one falls back, see media.Player.
+    active: str = ""
+    active_left: str = ""
+    active_middle: str = ""
+    active_right: str = ""
+    mod: str = ""  # workshop mod these pictures came from
     fit: str = "fill"  # fill, fit, stretch
     zoom: float = 1.0
     dx: float = 0.0  # offset as a share of the screen size
@@ -41,6 +47,10 @@ class Screen:
     @property
     def ready(self) -> bool:
         return self.source != "file" or bool(self.path)
+
+    @property
+    def reacts(self) -> bool:
+        return any((self.active, self.active_left, self.active_middle, self.active_right))
 
 
 @dataclass

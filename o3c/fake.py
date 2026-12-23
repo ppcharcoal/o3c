@@ -57,6 +57,7 @@ class FakePort:
             p.CMD_EFFECT: [_rec(_EFFECT, 48)],
             p.CMD_ANALOG: [_analog() for _ in range(3)],
             p.CMD_SCREEN_MAIN: [_rec(k) for k in _LAYERS] + [bytes(56)] * 8,
+            p.CMD_SCREEN_SLEEP: [_rec("ff")] + [bytes(56)] * 15,
         }
         self.flash = {k: list(v) for k, v in self.tables.items()}
         self.framebuffer = bytearray(p.LCD_W * p.LCD_H * 2)

@@ -24,6 +24,7 @@ Status: 0 done, 1 more follows, 2/3 text (GB18030 / UTF-16), `0x10` no such inde
 | `0x1E` | Pressed inputs, one bit each, active low | sayodevice-o3c-fuckerr |
 | `0x20` | Picture storage, addressed. Only read here | sayo_api_rs |
 | `0x22` | Main screen layer 0-15 | captured |
+| `0x23` | Sleep screen layer 0-15, same records | khang06, sayo_api_rs |
 | `0x25` | Framebuffer: u32 byte offset, then RGB565 pixels of 160x80 | Sayo_Streaming |
 | `0x26` | Whole-pad light effect: R, G, B, on, mode, style, speed, brightness | captured |
 | `0x3E` | Sent before each streamed frame with `00 00 00 00 01` | Sayo_Streaming |

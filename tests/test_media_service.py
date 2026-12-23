@@ -149,3 +149,11 @@ def test_sync_switches_the_unit(monkeypatch):
     service.sync(Config(commands={"1": "x"}))
     service.sync(Config(Screen(source="clock"), False))
     assert calls == ["enable", "enable", "disable"]
+
+
+def test_service_restarts_once_after_an_update(monkeypatch):
+    calls = []
+    monkeypatch.setattr(service, "_systemctl", lambda *a: calls.append(a[0]))
+    service.refresh_after_update()
+    service.refresh_after_update()
+    assert calls == ["daemon-reload", "try-restart"]

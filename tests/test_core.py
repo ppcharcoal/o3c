@@ -55,7 +55,7 @@ def test_asset_storage_cannot_be_written():
 def test_load(dev):
     assert dev.name == "SayoDevice O3C" and dev.firmware == 0x090C
     assert {g: len(r) for g, r in dev.records.items()} == \
-        {"keys": 6, "leds": 3, "effect": 1, "analog": 3, "layers": 16}
+        {"keys": 6, "leds": 3, "effect": 1, "analog": 3, "layers": 16, "sleep": 16}
     assert p.get_binding(dev.records["keys"][3]) == p.Binding(p.MODE_MEDIA, (22, 0, 0, 0))
     assert p.get_effect(dev.records["effect"][0]) == p.Effect((0x73, 0, 0xFF), True, 5, 0, 33, 25)
 

@@ -29,7 +29,7 @@ QPushButton:checked { background: #ffb454; color: #15171c; border-color: #ffb454
 QPushButton[role=main] { background: #ffb454; color: #15171c; border-color: #ffb454; font-weight: 700; }
 QPushButton[role=main]:hover { background: #ffc677; }
 QPushButton[role=main]:disabled { background: #4a402e; color: #15171c; border-color: #4a402e; }
-QPushButton[role=nav] { background: transparent; border: 0; border-radius: 8px; padding: 9px 12px; color: #b5b8c0; }
+QPushButton[role=nav] { background: transparent; border: 0; border-radius: 8px; padding: 9px 10px; color: #b5b8c0; }
 QPushButton[role=nav]:hover { background: #22252d; }
 QPushButton[role=nav]:checked { background: #2a2e37; color: #ffb454; }
 QComboBox, QLineEdit, QSpinBox { background: #14161a; border: 1px solid #363b46; border-radius: 8px; padding: 7px 10px; }
@@ -233,7 +233,7 @@ class ScreenView(QWidget):
         self.message = ""
         self.drag_from: QPointF | None = None
         self.setAcceptDrops(True)
-        self.setMinimumSize(240, 120)
+        self.setMinimumSize(170, 90)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
     def resizeEvent(self, e):

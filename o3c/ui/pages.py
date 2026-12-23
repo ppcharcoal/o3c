@@ -1,17 +1,19 @@
-"""The five pages of the window."""
+"""The pages of the window."""
 
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QFileDialog, QGridLayout, QLineEdit, QListWidget, QMessageBox,
                                QProgressBar, QSpinBox, QStackedWidget, QVBoxLayout, QWidget)
 
-from .. import keys, media
+from .. import keys, media, workshop
 from .. import protocol as p
 from ..config import Screen
 from .widgets import (Card, Choice, ColorButton, Combo, KeyRecorder, Later, PadView, ScreenView, Slider,
@@ -72,7 +74,12 @@ class ScreenPage(Page):
     def reload(self):
         self.layers.reload()
 
+    def tick(self):
+        if self.stack.currentIndex() == 0:
+            self.media.tick()
+
     def showEvent(self, e):
+        self.media.refresh()  # the workshop may have changed it
         self.media.play(True)
         super().showEvent(e)
 
@@ -88,6 +95,7 @@ class MediaPanel(QWidget):
         super().__init__()
         self.win = win
         self.player = None
+        self.held: set[int] = set()
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self._frame)
@@ -106,11 +114,35 @@ class MediaPanel(QWidget):
         self.source = main.add(Choice({"file": "My file", "clock": "Clock", "rainbow": "Rainbow",
                                        "stars": "Stars"}))
         self.source.picked.connect(self._pick_source)
+        self.preview = Choice({"idle": "Idle", "left": "Left key", "middle": "Middle key", "right": "Right key"})
+        self.preview.picked.connect(self._preview_state)
+        self.preview_note = label("Preview what happens when a key is held:", "dim")
+        main.add(self.preview_note)
+        main.add(self.preview)
         self.show_button = button("Show on keypad", self._show, "main")
         self.stop_button = button("Stop showing", self._stop)
         main.add(row(self.show_button, self.stop_button))
         self.state = main.add(label("", "dim"))
         box.addWidget(main)
+
+        react = Card("While you press keys", "The picture above is the idle screen. Choose what appears while "
+                                             "a key is held, for example a cat with its paw down.")
+        grid = QGridLayout()
+        grid.setColumnStretch(1, 1)
+        self.active = {}
+        for n, (field, name) in enumerate((("active", "Any key"), ("active_left", "Left key"),
+                                           ("active_middle", "Middle key"), ("active_right", "Right key"))):
+            pick = button("Choose…", lambda f=field: self._browse(f))
+            clear = button("Remove", lambda f=field: self.set(**{f: ""}, mod=""))
+            clear.setAccessibleName(f"Remove picture for {name}")
+            pick.setAccessibleName(f"Choose picture for {name}")
+            shown = label("", "dim", wrap=False)
+            shown.setMinimumWidth(40)
+            for col, w in enumerate((label(name, wrap=False), shown, pick, clear)):
+                grid.addWidget(w, n, col)
+            self.active[field] = (shown, clear)
+        react.add(grid)
+        box.addWidget(react)
 
         frame = Card("Framing", "Drag the preview to move the picture.")
         self.fit = frame.add(Choice({"fill": "Fill", "fit": "Whole picture", "stretch": "Stretch"}, 3))
@@ -154,7 +186,7 @@ class MediaPanel(QWidget):
         old = self.screen
         self.win.cfg.screen = new = replace(old, **changes)
         # Only these need the file opened again; the rest applies to the next frame.
-        if any(k in changes for k in ("source", "path", "background")) or not self.player:
+        if any(k in changes for k in ("source", "path", "background", *self.active)) or not self.player:
             self.reopen.start()
         else:
             self.player.cfg = new
@@ -167,6 +199,12 @@ class MediaPanel(QWidget):
     def refresh(self):
         s, on = self.screen, self.win.cfg.screen_on
         self.source.set(s.source)
+        for field, (shown, clear) in self.active.items():
+            path = getattr(s, field)
+            shown.setText("From the workshop" if path and s.mod else Path(path).name if path else "Not set")
+            clear.setVisible(bool(path))
+        self.preview.setVisible(s.reacts)
+        self.preview_note.setVisible(s.reacts)
         self.fit.set(s.fit)
         self.zoom.set(round(s.zoom * 100))
         self.rotate.set(s.rotate)
@@ -186,13 +224,19 @@ class MediaPanel(QWidget):
             "Not on the keypad yet. This is only a preview.")
 
     def choose(self, path: str):
-        self.set(source="file", path=str(Path(path).absolute()), zoom=1.0, dx=0.0, dy=0.0, rotate=0)
+        changes = dict(source="file", path=str(Path(path).absolute()), zoom=1.0, dx=0.0, dy=0.0, rotate=0)
+        if self.screen.mod:  # the mod's paws do not belong to another picture
+            changes |= {**dict.fromkeys(self.active, ""), "mod": "", "fit": "fill"}
+        self.set(**changes)
 
-    def _browse(self):
-        start = str(Path(self.screen.path).parent) if self.screen.path else str(Path.home())
+    def _browse(self, field: str = "path"):
+        now = "" if self.screen.mod else getattr(self.screen, field) or self.screen.path
+        start = str(Path(now).parent) if now else str(Path.home())
         path, _ = QFileDialog.getOpenFileName(self, "Choose a picture, GIF or video", start, _FILES)
-        if path:
+        if path and field == "path":
             self.choose(path)
+        elif path:
+            self.set(**{field: path}, mod="")
 
     def _pick_source(self, source):
         if source == "file" and not self.screen.path:
@@ -220,6 +264,22 @@ class MediaPanel(QWidget):
 
     # -- preview --
 
+    def _preview_state(self, state):
+        self._hold({"idle": set(), "left": {0}, "middle": {1}, "right": {2}}[state])
+
+    def _hold(self, held: set[int]):
+        if self.player and self.player.hold(held):
+            self._frame()
+        self.preview.set("idle" if not held else {0: "left", 2: "right"}.get(min(held), "middle"))
+
+    def tick(self):
+        """Let the preview follow the real keys."""
+        if self.player and self.player.reacts:
+            held = self.win.do(lambda d: d.pressed(), quiet=True)
+            if held is not None and held != self.held:
+                self.held = held
+                self._hold(held)
+
     def play(self, on: bool):
         if on and not self.player:
             self._open()
@@ -243,6 +303,7 @@ class MediaPanel(QWidget):
         except media.MediaError as e:
             self.view.show_message(str(e))
             return
+        self.preview.set("idle")
         self._frame()
 
     def _frame(self):
@@ -265,6 +326,7 @@ class LayersPanel(QWidget):
     def __init__(self, win):
         super().__init__()
         self.win = win
+        self.group = "layers"
         self.index = 0
         self.apply_later = Later(80, self._apply)
         box = QVBoxLayout(self)
@@ -273,6 +335,10 @@ class LayersPanel(QWidget):
                     "This is stored in the keypad and works on any computer, without this app. "
                     "Later layers are drawn on top of earlier ones. "
                     "Stop any animation to see it.")
+        self.which = card.add(Choice({"layers": "While in use", "sleep": "When idle (asleep)"}, 2))
+        self.which.picked.connect(self._pick_group)
+        self.bongo = button("Use the built-in bongo cat", self.bongo_cat)
+        card.add(row(self.bongo))
         self.list = QListWidget()
         self.list.setMinimumHeight(190)
         self.list.currentRowChanged.connect(self._select)
@@ -315,7 +381,7 @@ class LayersPanel(QWidget):
 
     @property
     def records(self):
-        return self.win.dev.records.get("layers", []) if self.win.dev else []
+        return self.win.dev.records.get(self.group, []) if self.win.dev else []
 
     def _title(self, i: int, layer: p.Layer) -> str:
         name = p.LAYER_TYPES.get(layer.type, "Custom picture" if layer.type == p.LAYER_IMAGE else "Other")
@@ -327,10 +393,29 @@ class LayersPanel(QWidget):
             name += f" · key {layer.key + 1}"
         return f"{i + 1}.  {name}"
 
+    def _pick_group(self, group: str):
+        if self.apply_later.isActive():
+            self.apply_later.stop()
+            self._apply()
+        self.group, self.index = group, 0
+        self.reload()
+
+    def bongo_cat(self) -> bool:
+        """Put the firmware's own bongo cat on the chosen screen."""
+        self.apply_later.stop()
+        group = self.group
+        done = self.win.do(lambda d: d.apply({group: p.bongo_cat_layers(d.records[group])}))
+        self.reload()
+        return bool(done)
+
     def reload(self):
         self.apply_later.stop()
-        self.card.setVisible(bool(self.records))
-        self.missing.setVisible(not self.records)
+        self.which.set(self.group)
+        connected = bool(self.win.dev)
+        self.card.setVisible(connected)
+        self.missing.setVisible(not connected)
+        self.bongo.setEnabled(bool(self.records))
+        self.list.clear()
         if not self.records:
             return
         self.loading = True
@@ -383,10 +468,211 @@ class LayersPanel(QWidget):
         item = self.picture.value() if k == p.LAYER_ICON else self.item.value()
         layer = p.Layer(k, self.x.value(), self.y.value(), self.color.color, self.text.text(), item,
                         self.key.value(), self.w.value(), self.h.value())
-        index, rec = self.index, p.set_layer(old, layer)
-        self.win.do(lambda d: d.write("layers", index, rec))
+        group, index, rec = self.group, self.index, p.set_layer(old, layer)
+        self.win.do(lambda d: d.write(group, index, rec))
         if self.records:
             self.list.item(index).setText(self._title(index, p.get_layer(self.records[index])))
+
+
+class ModCard(Card):
+    """One mod: a moving preview, who made it, and the button."""
+
+    def __init__(self, page, mod):
+        super().__init__()
+        self.page, self.mod = page, mod
+        self.player = None
+        self.here = False  # downloaded
+        self.step = 0
+        self.view = ScreenView()
+        self.view.setAcceptDrops(False)
+        self.view.setMinimumSize(170, 90)
+        self.add(self.view)
+        self.add(label(mod.name, "head"))
+        self.add(label(mod.about, "dim"))
+        self.add(label(f"By {mod.author} · {mod.license}", "dim"))
+        self.install = button("Install", lambda: page.install(self), "main")
+        self.install.setAccessibleName(f"Install {mod.name}")
+        about = button("About", lambda: QDesktopServices.openUrl(QUrl(mod.homepage)))
+        self.add(row(self.install, about))
+        self.box.addStretch(1)
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self._frame)
+        self.keys = QTimer(self)
+        self.keys.setInterval(450)
+        self.keys.timeout.connect(self._press)
+        self.view.show_message("Drawn by the keypad itself" if mod.kind == "keypad" else "Loading preview…")
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self.play()
+
+    def hideEvent(self, e):
+        self.stop()
+        super().hideEvent(e)
+
+    def play(self):
+        if self.here and self.isVisible() and not self.player:
+            try:
+                self.player = media.Player(workshop.screen_for(self.mod))
+            except media.MediaError as e:
+                self.view.show_message(str(e))
+                return
+            self._frame()
+            if self.player.reacts:
+                self.keys.start()
+
+    def stop(self):
+        self.timer.stop()
+        self.keys.stop()
+        if self.player:
+            self.player.close()
+        self.player = None
+
+    def _press(self):
+        self.step = (self.step + 1) % 8
+        if self.player.hold({1: {0}, 3: {2}, 5: {1}}.get(self.step, set())):
+            self._frame()
+
+    def _frame(self):
+        try:
+            img, seconds = self.player.next()
+        except media.MediaError as e:
+            self.stop()
+            self.view.show_message(str(e))
+            return
+        self.view.show_image(img)
+        if not self.player.still:
+            self.timer.start(max(30, round(seconds * 1000)))
+
+
+class WorkshopPage(Page):
+    needs_device = False
+    SHARE = "https://github.com/ppcharcoal/o3c/blob/main/docs/WORKSHOP.md"
+    listed = Signal(int, list, bool)  # sent from the loading thread
+    fetched = Signal(int, str, str)
+
+    def __init__(self, win):
+        super().__init__(win)
+        top = Card("Workshop", "Free screens made by other people. Install puts one on your keypad right away.")
+        self.note = top.add(label("", "dim"))
+        self.again = button("Check for new mods", self.refresh)
+        self.back_button = button("Go back to my earlier screen", self.back)
+        top.add(row(self.again, self.back_button))
+        top.add(row(
+                    button("Share your own", lambda: QDesktopServices.openUrl(QUrl(self.SHARE)))))
+        self.box.addWidget(top)
+        self.grid = QGridLayout()
+        self.grid.setSpacing(12)
+        self.box.addLayout(self.grid)
+        self.box.addStretch(1)
+        self.cards: dict[str, ModCard] = {}
+        self.run = 0  # answers from an older run are ignored
+        self.loaded = False
+        self.before = None
+        self.listed.connect(self._listed)
+        self.fetched.connect(self._fetched)
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if self.loaded:
+            self._mark()
+        else:
+            self.refresh()
+
+    def refresh(self):
+        self.run += 1
+        self.loaded = True
+        self.again.setEnabled(False)
+        self.note.setText("Looking for mods…")
+        threading.Thread(target=self._load, args=(self.run,), daemon=True).start()
+
+    def _load(self, run: int):
+        try:
+            mods, online = workshop.catalog()
+            self.listed.emit(run, mods, online)
+            for mod in mods:
+                if run != self.run:
+                    return
+                error = ""
+                if mod.kind == "screen":
+                    try:
+                        workshop.download(mod)
+                    except workshop.WorkshopError as e:
+                        error = str(e)
+                self.fetched.emit(run, mod.id, error)
+        except RuntimeError:
+            pass  # the window was closed meanwhile
+
+    def _listed(self, run: int, mods: list, online: bool):
+        if run != self.run:
+            return
+        for c in self.cards.values():
+            c.stop()
+            self.grid.removeWidget(c)
+            c.deleteLater()
+        self.cards = {}
+        for n, mod in enumerate(mods):
+            card = self.cards[mod.id] = ModCard(self, mod)
+            card.install.setEnabled(mod.kind == "keypad")
+            self.grid.addWidget(card, n // 2, n % 2)
+        self.grid.setColumnStretch(0, 1)
+        self.grid.setColumnStretch(1, 1)
+        self.note.setText(f"{len(mods)} mods." if online else
+                          "You seem to be offline, so this is the list that came with the app.")
+        self.again.setEnabled(True)
+        self._mark()
+
+    def _fetched(self, run: int, mod_id: str, error: str):
+        card = self.cards.get(mod_id)
+        if run != self.run or not card or card.mod.kind == "keypad":
+            return
+        card.install.setEnabled(not error)
+        if error:
+            card.view.show_message(error)
+        else:
+            card.here = True
+            card.play()
+        self._mark()
+
+    def _mark(self):
+        cfg = self.win.cfg
+        self.back_button.setEnabled(bool(self.before or cfg.screen.mod))
+        for c in self.cards.values():
+            on = c.mod.kind == "screen" and cfg.screen_on and cfg.screen.mod == c.mod.id
+            c.install.setText("Installed" if on else "Install")
+
+    def install(self, card: ModCard):
+        cfg = self.win.cfg
+        if card.mod.kind == "keypad":
+            if not self.dev:
+                self.win.toast("Plug in your O3C first.")
+                return
+            was_on, cfg.screen_on = cfg.screen_on, False  # a playing picture would cover it
+            if was_on:
+                self.win.sync()
+            panel = self.win.pages[0].layers
+            panel._pick_group("layers")
+            if panel.bongo_cat():
+                self.win.toast("The bongo cat is on your keypad. Press Save to keypad to keep it, or Undo.")
+        else:
+            before = (cfg.screen, cfg.screen_on)
+            cfg.screen, cfg.screen_on = workshop.screen_for(card.mod), True
+            if self.win.sync():
+                if not before[0].mod:
+                    self.before = before
+                self.win.toast(f"{card.mod.name} is on your keypad. You can adjust it on the Screen page.")
+            else:
+                cfg.screen, cfg.screen_on = before
+        self._mark()
+
+    def back(self):
+        cfg = self.win.cfg
+        cfg.screen, cfg.screen_on = self.before or (Screen(), False)
+        self.before = None
+        self.win.sync()
+        self._mark()
+        self.win.toast("Your earlier screen is back.")
 
 
 class KeysPage(Page):

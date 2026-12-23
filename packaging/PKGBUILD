@@ -13,7 +13,7 @@ package() {
   cd "$startdir/.."
   # Kept out of site-packages so a new Python version does not break it.
   install -d "$pkgdir/usr/share/o3c-studio/o3c/ui"
-  install -m644 o3c/*.py "$pkgdir/usr/share/o3c-studio/o3c/"
+  install -m644 o3c/*.py o3c/workshop.json "$pkgdir/usr/share/o3c-studio/o3c/"
   install -m644 o3c/ui/*.py "$pkgdir/usr/share/o3c-studio/o3c/ui/"
   install -Dm755 data/o3c-studio "$pkgdir/usr/bin/o3c-studio"
   install -Dm644 data/70-o3c-studio.rules -t "$pkgdir/usr/lib/udev/rules.d/"

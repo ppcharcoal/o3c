@@ -15,10 +15,12 @@ Then open **O3C Studio** from your launcher, or run `o3c-studio`. If pacman cann
 ## What it does
 
 - **Screen**: drop in a picture, GIF or video, or use the built-in clock, rainbow or stars. Zoom, drag, rotate and add a caption, then press *Show on keypad*. It comes back every time you log in.
-- **Keypad's own screen**: edit the text, widgets and press counters stored in the keypad.
+- **Idle and active screens**: pick one picture for when you are not typing and others for while a key is held, with a separate one for each key if you like.
+- **Workshop**: nine mods, including six Bongo Cats that hit the key you press. One click installs them.
+- **Keypad's own screens**: edit what the keypad draws by itself while in use and while asleep, or switch to its built-in Bongo Cat.
 - **Keys and knob**: shortcuts, media keys, mouse actions, or *Run a command*.
 - **Lights**: one effect for the whole keypad, or a colour and effect for each key.
-- **Key feel**: actuation point, release point and rapid trigger, with a live view of key travel.
+- **Feel**: actuation point, release point and rapid trigger, with a live view of key travel.
 - **Backups**: the first connection makes one by itself.
 
 Changes to keys, lights, feel and the keypad's own screen are active at once. *Save to keypad* makes them permanent, *Undo* drops them.
@@ -30,6 +32,12 @@ Changes to keys, lights, feel and the keypad's own screen are active at once. *S
 - The app never sends firmware, bootloader, factory reset, lock or calibration commands. They are blocked in the code.
 - Animations are smooth in the keypad's 8000 Hz mode and slow in the others.
 - If the keypad is not found right after installing, unplug it and plug it back in.
+
+## Workshop
+
+The list is [`o3c/workshop.json`](o3c/workshop.json) in this repository, and the app always reads the newest one. Files come from their authors' own repositories, are checked against a fixed checksum, and can only contain pictures. [Share your own](docs/WORKSHOP.md).
+
+Thanks to the authors of the current mods, all under the MIT license: [QueenDekim](https://github.com/QueenDekim/bongocat), [HamishDuncanson and kuroni](https://github.com/kuroni/bongocat-osu), [luinbytes](https://github.com/luinbytes/bongocat) and [hrusyd](https://github.com/hrusyd/animated-pixel-art-studio). Bongo Cat was created by StrayRogue.
 
 ## Hyprland
 

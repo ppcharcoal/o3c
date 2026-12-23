@@ -6,12 +6,14 @@ import subprocess
 import sys
 import time
 
-from . import config, hid
+from . import __version__, config, hid
 from . import protocol as p
 from .keys import COMMAND_USAGE
 from .media import MediaError, Player, to_rgb565
 
 UNIT = "o3c-screen.service"
+POLL = 1 / 60  # how often to look for key presses when the picture reacts to them
+MIN_ACTIVE = 0.1  # a short tap still shows the active picture this long
 STILL_REFRESH = 1.0  # the keypad redraws its own screen, so stills are sent again
 
 
@@ -40,6 +42,9 @@ class Service:
         self.cfg = config.Config()
         self.stamp: float | None = -1.0
         self.held: dict[bool, set[int]] = {False: set(), True: set()}
+        self.inputs: set[int] = set()
+        self.pressed_at = 0.0
+        self.next_poll = 0.0
         self.due = 0.0
         self.next_check = 0.0
         self.last_error = ""
@@ -80,6 +85,15 @@ class Service:
         self.due = max(self.due + seconds, now) if not self.player.still else now + STILL_REFRESH
 
     def handle(self, boot: bool, report: bytes) -> None:
+        pkt = None if boot else p.parse(report)
+        if pkt and (pkt.cmd, pkt.echo, pkt.status) == (p.CMD_PRESSED, 0x04, p.ST_OK):
+            now, held = time.monotonic(), p.held_inputs(pkt.payload)
+            if held - self.inputs:
+                self.pressed_at = now
+            self.inputs = held
+            if self.player and (held or now - self.pressed_at >= MIN_ACTIVE) and self.player.hold(held):
+                self.due = 0
+            return
         usages = hid.pressed_usages(boot, report)
         if usages is None:
             return
@@ -98,11 +112,17 @@ class Service:
             self.port = self.open_port()
             self.last_error = ""
             self.held = {False: set(), True: set()}
+            self.inputs = set()
             log("keypad connected")
         if self.player and now >= self.due:
             self.show(now)
+        reacts = self.player is not None and self.player.reacts
+        if reacts and now >= self.next_poll:
+            self.port.write(p.build(self.port.report_id, p.CMD_PRESSED, echo=0x04))
+            self.next_poll = now + POLL
         # Always drain waiting reports, then sleep until something is due.
-        wake = min(self.next_check, self.due if self.player else self.next_check)
+        wake = min(self.next_check, self.due if self.player else self.next_check,
+                   self.next_poll if reacts else self.next_check)
         timeout = max(0.0, wake - time.monotonic())
         for _ in range(200):
             reports = self.port.read_any(timeout)
@@ -149,3 +169,17 @@ def sync(cfg: config.Config) -> None:
             _systemctl("disable", "--now", UNIT)
     except subprocess.SubprocessError as e:
         raise OSError(str(e)) from e
+
+
+def refresh_after_update() -> None:
+    """A service started before an app update still runs the old code."""
+    mark = config.data_dir() / "version"
+    try:
+        if mark.exists() and mark.read_text() == __version__:
+            return
+        _systemctl("daemon-reload")
+        _systemctl("try-restart", UNIT)
+        mark.parent.mkdir(parents=True, exist_ok=True)
+        mark.write_text(__version__)
+    except (OSError, subprocess.SubprocessError) as e:
+        log("could not restart the service:", e)

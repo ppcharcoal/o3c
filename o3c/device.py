@@ -10,7 +10,7 @@ from .hid import Disconnected, Hidraw
 
 TIMEOUT = 0.5
 GROUPS = {"keys": p.CMD_KEY, "leds": p.CMD_LED, "effect": p.CMD_EFFECT,
-          "analog": p.CMD_ANALOG, "layers": p.CMD_SCREEN_MAIN}
+          "analog": p.CMD_ANALOG, "layers": p.CMD_SCREEN_MAIN, "sleep": p.CMD_SCREEN_SLEEP}
 
 
 class Rejected(Exception):
@@ -133,8 +133,7 @@ class O3C:
 
     def pressed(self) -> set[int]:
         """Inputs held right now (the keypad reports them active-low)."""
-        data = self._checked(p.CMD_PRESSED).payload
-        return {i for i in range(6) if data and not data[0] >> i & 1}
+        return p.held_inputs(self._checked(p.CMD_PRESSED).payload)
 
     def travel(self) -> list[int]:
         """How far each key is pressed, in micrometres."""

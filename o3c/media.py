@@ -8,6 +8,7 @@ import random
 import shutil
 import subprocess
 import time
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -240,19 +241,73 @@ def compose(img: Image.Image, cfg: Screen) -> Image.Image:
 
 
 class Player:
-    """Endless finished frames for a Screen setting."""
+    """Endless finished frames for a Screen setting.
+
+    `hold()` tells it which inputs are down, to switch between the idle picture
+    and the active ones. The middle key uses both paws if there is a picture
+    for that, and otherwise takes turns between left and right.
+    """
 
     def __init__(self, cfg: Screen):
         self.cfg = cfg
-        self.source = open_source(cfg)
+        self.state = "idle"
+        self.turn = False
+        self.held: set[int] = set()
+        self.sources = {"idle": open_source(cfg)}
+        try:
+            for state in ("active", "left", "middle", "right"):
+                path = getattr(cfg, "active" if state == "active" else f"active_{state}")
+                if path:
+                    self.sources[state] = open_source(replace(cfg, source="file", path=path))
+        except MediaError:
+            self.close()
+            raise
+
+    @property
+    def source(self):
+        return self.sources[self.state]
 
     @property
     def still(self) -> bool:
         return self.source.still
 
+    @property
+    def reacts(self) -> bool:
+        return len(self.sources) > 1
+
+    def _pick(self, held: set[int]) -> str:
+        if not held or not self.reacts:
+            return "idle"
+        left, right = 0 in held, 2 in held
+        both = left == right  # the middle key, the knob, or left and right together
+        side = "middle" if both else "left" if left else "right"
+        if side in self.sources:
+            return side
+        if "active" in self.sources:
+            return "active"
+        if both:
+            self.turn = not self.turn
+            for name in ("left", "right") if self.turn else ("right", "left"):
+                if name in self.sources:
+                    return name
+        return "idle"
+
+    def hold(self, held: set[int]) -> bool:
+        """Returns whether the picture changed."""
+        if held == self.held:
+            return False
+        self.held = set(held)
+        state = self._pick(held)
+        if state == self.state:
+            return False
+        self.state = state
+        if isinstance(self.source, Pictures):
+            self.source.at = -1  # an active animation starts from its first frame
+        return True
+
     def next(self) -> tuple[Image.Image, float]:
         img, seconds = self.source.next()
-        if self.cfg.source != "clock":
+        if self.source.__class__ is not Clock:
             seconds /= max(0.1, self.cfg.speed / 100)
         try:
             return compose(img, self.cfg), max(seconds, 1 / 60) if math.isfinite(seconds) else 0.1
@@ -260,4 +315,5 @@ class Player:
             raise MediaError(f"Bad screen setting: {e}") from e
 
     def close(self) -> None:
-        self.source.close()
+        for source in self.sources.values():
+            source.close()

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, 
 
 from .. import APP_ID, config, hid, service
 from ..device import O3C, Rejected
-from .pages import FeelPage, KeysPage, LightsPage, PadPage, ScreenPage
+from .pages import FeelPage, KeysPage, LightsPage, PadPage, ScreenPage, WorkshopPage
 from .widgets import STYLE, Card, Later, button, label
 
 WAITING = "Plug in your O3C to change this."
@@ -23,8 +23,8 @@ NO_ACCESS = ("Your O3C is plugged in, but it cannot be opened. Unplug it and plu
 
 
 class Window(QWidget):
-    PAGES = (("Screen", ScreenPage), ("Keys", KeysPage), ("Lights", LightsPage),
-             ("Key feel", FeelPage), ("Keypad", PadPage))
+    PAGES = (("Screen", ScreenPage), ("Workshop", WorkshopPage), ("Keys", KeysPage), ("Lights", LightsPage),
+             ("Feel", FeelPage), ("Keypad", PadPage))
 
     def __init__(self, demo: bool = False):
         super().__init__()
@@ -51,6 +51,7 @@ class Window(QWidget):
             self.nav.append(b)
         nav.addStretch(1)
         self.status = label("", "dim", wrap=False)
+        self.status.setMinimumWidth(1)  # gives way first in a narrow tile
         nav.addWidget(self.status)
         outer.addLayout(nav)
 
@@ -159,11 +160,22 @@ class Window(QWidget):
 
     def _first_backup(self):
         path = self.original_file()
-        if self.demo or path.exists():
+        if self.demo:
             return
+        data = self.dev.snapshot()
         try:
+            if path.exists():
+                # Older versions did not back up everything; add what is missing.
+                old = json.loads(path.read_text())
+                self.dev.parse_snapshot(old)
+                if set(data["records"]) <= set(old["records"]):
+                    return
+                old["records"] = data["records"] | old["records"]
+                data = old
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(self.dev.snapshot(), indent=1))
+            path.write_text(json.dumps(data, indent=1))
+        except ValueError:
+            return  # not ours to repair; keep the file as it is
         except OSError as e:
             self.toast(f"The first backup could not be written: {e.strerror}")
 
@@ -218,6 +230,7 @@ class Window(QWidget):
         if self.sync_later.isActive():
             self.sync()
         self.pages[0].media.play(False)
+        self.pages[1].run += 1  # stops the loading thread
         if self.dev:
             self.dev.close()
             self.dev = None
@@ -234,6 +247,8 @@ def run(demo: bool = False) -> int:
     app.setWindowIcon(QIcon.fromTheme(APP_ID))
     app.setStyle("Fusion")
     app.setStyleSheet(STYLE)
+    if not demo:
+        service.refresh_after_update()
     win = Window(demo)
     win.show()
     return app.exec()

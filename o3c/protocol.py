@@ -24,7 +24,7 @@ CMD_KEY, CMD_LED = 0x10, 0x11
 CMD_TRAVEL, CMD_ANALOG = 0x15, 0x1C
 CMD_PRESSED = 0x1E
 CMD_ASSETS = 0x20
-CMD_SCREEN_MAIN = 0x22
+CMD_SCREEN_MAIN, CMD_SCREEN_SLEEP = 0x22, 0x23
 CMD_FRAMEBUFFER = 0x25
 CMD_EFFECT = 0x26
 CMD_STREAM = 0x3E
@@ -33,7 +33,7 @@ CMD_STREAM = 0x3E
 # Anything outside this set is refused before it reaches the USB port.
 ALLOWED = frozenset({
     CMD_INFO, CMD_NAME, CMD_SYSTEM, CMD_SAVE, CMD_KEY, CMD_LED, CMD_TRAVEL, CMD_ANALOG,
-    CMD_PRESSED, CMD_ASSETS, CMD_SCREEN_MAIN, CMD_FRAMEBUFFER, CMD_EFFECT, CMD_STREAM,
+    CMD_PRESSED, CMD_ASSETS, CMD_SCREEN_MAIN, CMD_SCREEN_SLEEP, CMD_FRAMEBUFFER, CMD_EFFECT, CMD_STREAM,
 })
 
 ST_OK, ST_MORE, ST_GBK, ST_UTF16 = 0, 1, 2, 3
@@ -245,6 +245,11 @@ def keep_calibration(saved: bytes, current: bytes) -> bytes:
     return bytes(out)
 
 
+def held_inputs(payload: bytes) -> set[int]:
+    """Inputs held down in a CMD_PRESSED reply, which has one active-low bit each."""
+    return {i for i in range(6) if payload and not payload[0] >> i & 1}
+
+
 # Screen layer: type, event key, event, fn mask, info[4], x, y, colour,
 # background, reserved[4], text[36]
 LAYER_NONE, LAYER_BOX, LAYER_WIDGET, LAYER_COUNTER, LAYER_TEXT = 0, 1, 2, 3, 4
@@ -306,3 +311,12 @@ def set_layer(rec: bytes, layer: Layer) -> bytes:
         text = layer.text.encode("ascii", "replace")[:TEXT_MAX]
         out[TEXT_AT:] = text.ljust(len(out) - TEXT_AT, b"\0")
     return bytes(out)
+
+
+def bongo_cat_layers(records: list[bytes]) -> list[bytes]:
+    """A whole screen with only the firmware's own bongo cat on it."""
+    out = [bytes(len(r)) for r in records]
+    if len(out) >= 2:
+        out[0] = set_layer(out[0], Layer(LAYER_CLEAR, color=(0, 0, 0)))
+        out[1] = set_layer(out[1], Layer(LAYER_WIDGET, item=4))
+    return out

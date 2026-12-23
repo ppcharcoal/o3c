@@ -1,0 +1,298 @@
+{
+ "format": 1,
+ "mods": [
+  {
+   "id": "keypad-bongo-cat",
+   "name": "Bongo Cat (in the keypad)",
+   "author": "SayoDevice",
+   "license": "Part of the firmware",
+   "homepage": "https://sayodevice.com/",
+   "kind": "keypad",
+   "about": "The keypad's own bongo cat. Works without this app, on any computer."
+  },
+  {
+   "id": "bongo-cat",
+   "name": "Bongo Cat",
+   "author": "QueenDekim",
+   "license": "MIT",
+   "homepage": "https://github.com/QueenDekim/bongocat",
+   "about": "The classic. Left and right keys move its paws.",
+   "fit": "fit",
+   "background": "#f3d9dc",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/QueenDekim/bongocat/c1866c3b11cf0186f3f2aae9dcf026a03bf42960/images/kb-mouse/idle.png",
+      "sha256": "e4eab9ade3fd3a1e3fbf8d35543d3eb94f62bfff9fc04b9f76384b2476966433"
+     }
+    ],
+    "left": [
+     {
+      "url": "https://raw.githubusercontent.com/QueenDekim/bongocat/c1866c3b11cf0186f3f2aae9dcf026a03bf42960/images/kb-mouse/l.png",
+      "sha256": "f3c4485a635a084675fba9abeedcc8b376070cfd198ec51233693ecd44b926df"
+     }
+    ],
+    "right": [
+     {
+      "url": "https://raw.githubusercontent.com/QueenDekim/bongocat/c1866c3b11cf0186f3f2aae9dcf026a03bf42960/images/kb-mouse/r.png",
+      "sha256": "7b11ad3b14829d9dcb29093b741c8db10299dc33a1bd76c321dc05983a82a01d"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bongo-cat-drums",
+   "name": "Bongo Cat drummer",
+   "author": "HamishDuncanson, kuroni",
+   "license": "MIT",
+   "homepage": "https://github.com/kuroni/bongocat-osu",
+   "about": "Plays the bongos. The middle key hits both.",
+   "background": "#ffffff",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/bg.png",
+      "sha256": "d7bd250f9ed43e2d7cb77b3adf41fdc3fa09d489f4ae7f3b54b94c6f034ad37d"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/leftup.png",
+      "sha256": "57ba7c573cff8eea4959478c2e9573f0d75de4e6383c4b76e465e65f60e10b86"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/rightup.png",
+      "sha256": "7f45653a4fd98f86d8574d6b64a558d1157f23d55dcc05fb71db76006cc7f04a"
+     }
+    ],
+    "left": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/bg.png",
+      "sha256": "d7bd250f9ed43e2d7cb77b3adf41fdc3fa09d489f4ae7f3b54b94c6f034ad37d"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/leftup.png",
+      "sha256": "57ba7c573cff8eea4959478c2e9573f0d75de4e6383c4b76e465e65f60e10b86"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/rightcentre.png",
+      "sha256": "775ef9a29cdbde71528598902b20cd704967535ef85268b45c23086f77feaa22"
+     }
+    ],
+    "middle": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/bg.png",
+      "sha256": "d7bd250f9ed43e2d7cb77b3adf41fdc3fa09d489f4ae7f3b54b94c6f034ad37d"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/leftcentre.png",
+      "sha256": "40172b95d0d1dfc713080cf628f21e057e4519c00ac77c1cfc2bab3be2237729"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/rightcentre.png",
+      "sha256": "775ef9a29cdbde71528598902b20cd704967535ef85268b45c23086f77feaa22"
+     }
+    ],
+    "right": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/bg.png",
+      "sha256": "d7bd250f9ed43e2d7cb77b3adf41fdc3fa09d489f4ae7f3b54b94c6f034ad37d"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/leftcentre.png",
+      "sha256": "40172b95d0d1dfc713080cf628f21e057e4519c00ac77c1cfc2bab3be2237729"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/taiko/rightup.png",
+      "sha256": "7f45653a4fd98f86d8574d6b64a558d1157f23d55dcc05fb71db76006cc7f04a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bongo-cat-piano",
+   "name": "Bongo Cat pianist",
+   "author": "HamishDuncanson, kuroni",
+   "license": "MIT",
+   "homepage": "https://github.com/kuroni/bongocat-osu",
+   "about": "Each of your three keys plays its own piano key.",
+   "background": "#ffffff",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/4K/bg.png",
+      "sha256": "fb44203c8ba635c891e18fd4d463aa2bfb2099600ec8fb89f316891e609e6bac"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/leftup.png",
+      "sha256": "57ba7c573cff8eea4959478c2e9573f0d75de4e6383c4b76e465e65f60e10b86"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/rightup.png",
+      "sha256": "7f45653a4fd98f86d8574d6b64a558d1157f23d55dcc05fb71db76006cc7f04a"
+     }
+    ],
+    "left": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/4K/bg.png",
+      "sha256": "fb44203c8ba635c891e18fd4d463aa2bfb2099600ec8fb89f316891e609e6bac"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/4K/3.png",
+      "sha256": "0b23b29f0b15a5d1139ecbd9ae72b79d49a0215fb90310b62200a74aa9660bed"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/leftup.png",
+      "sha256": "57ba7c573cff8eea4959478c2e9573f0d75de4e6383c4b76e465e65f60e10b86"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/right2.png",
+      "sha256": "24ee6ab912b4ca09c06e4adae349346be66c99749425b533fa1cc47f6d9dda5f"
+     }
+    ],
+    "middle": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/4K/bg.png",
+      "sha256": "fb44203c8ba635c891e18fd4d463aa2bfb2099600ec8fb89f316891e609e6bac"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/4K/2.png",
+      "sha256": "076f73ec456f67064e117c4a9c51d65620907c8e93d0279b30a17b2a10f781ea"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/leftup.png",
+      "sha256": "57ba7c573cff8eea4959478c2e9573f0d75de4e6383c4b76e465e65f60e10b86"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/right1.png",
+      "sha256": "84c3d174d938856dc17c59a8092757dc2ead16ab9a8e9a9940a2f4466eea2564"
+     }
+    ],
+    "right": [
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/4K/bg.png",
+      "sha256": "fb44203c8ba635c891e18fd4d463aa2bfb2099600ec8fb89f316891e609e6bac"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/4K/0.png",
+      "sha256": "d5fa1b961238d2b843a1ee4c21c9c5447ec70f27406a30efa3be03d973ec38b0"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/left0.png",
+      "sha256": "e49fe8de900c0c77c38dbf09e385dabc09e9170438e1b4b235bbaff3f641ce6c"
+     },
+     {
+      "url": "https://raw.githubusercontent.com/kuroni/bongocat-osu/0714582791529af714bc9a6a6a6f77497c7c561d/img/mania/rightup.png",
+      "sha256": "7f45653a4fd98f86d8574d6b64a558d1157f23d55dcc05fb71db76006cc7f04a"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bongo-cat-neon",
+   "name": "Bongo Cat neon",
+   "author": "luinbytes",
+   "license": "MIT",
+   "homepage": "https://github.com/luinbytes/bongocat",
+   "about": "Glowing blue and pink on a dark screen.",
+   "fit": "fit",
+   "background": "#05060f",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/luinbytes/bongocat/8738a67dd2fd1bc0297cd18ec7ebc630d67869cf/skins/neon/cat-rest.png",
+      "sha256": "afed5de82a768bc0078be2898315e9dff6c72e9a78138b4ea191abef5ebfc7df"
+     }
+    ],
+    "left": [
+     {
+      "url": "https://raw.githubusercontent.com/luinbytes/bongocat/8738a67dd2fd1bc0297cd18ec7ebc630d67869cf/skins/neon/cat-right.png",
+      "sha256": "6f9015340c6b67e21274c27b3d4a0ae5a13e9bc0b900423361e72f6fa6ca31cb"
+     }
+    ],
+    "right": [
+     {
+      "url": "https://raw.githubusercontent.com/luinbytes/bongocat/8738a67dd2fd1bc0297cd18ec7ebc630d67869cf/skins/neon/cat-left.png",
+      "sha256": "5762a5fcdfac0d66a0257ec2cbdf79d5fe73a8de077ebb2f18017b519ee91e37"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bongo-cat-retro",
+   "name": "Bongo Cat retro",
+   "author": "luinbytes",
+   "license": "MIT",
+   "homepage": "https://github.com/luinbytes/bongocat",
+   "about": "Pixel art, in warm colours.",
+   "fit": "fit",
+   "background": "#3b4a5a",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/luinbytes/bongocat/8738a67dd2fd1bc0297cd18ec7ebc630d67869cf/skins/retro/cat-rest.png",
+      "sha256": "6cb912d12bad01faf72536b82a926c0817b16b4987a7def230983979ee5ae617"
+     }
+    ],
+    "left": [
+     {
+      "url": "https://raw.githubusercontent.com/luinbytes/bongocat/8738a67dd2fd1bc0297cd18ec7ebc630d67869cf/skins/retro/cat-right.png",
+      "sha256": "bf4f18c34665cf3ff05b73c59c5eba2b1dc2926a2ac3eb5d52b8bc79203331d3"
+     }
+    ],
+    "right": [
+     {
+      "url": "https://raw.githubusercontent.com/luinbytes/bongocat/8738a67dd2fd1bc0297cd18ec7ebc630d67869cf/skins/retro/cat-left.png",
+      "sha256": "83a454db2e03b236b6aec39f9b8154347522cc03669b66aae0d2caae9c8f80f4"
+     }
+    ]
+   }
+  },
+  {
+   "id": "campfire",
+   "name": "Campfire",
+   "author": "hrusyd",
+   "license": "MIT",
+   "homepage": "https://github.com/hrusyd/animated-pixel-art-studio",
+   "about": "A quiet night in the woods. Animated.",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/hrusyd/animated-pixel-art-studio/609dd5beb96ccffe0ae6d92e2a2af4485a431b85/docs/gallery/campfire.gif",
+      "sha256": "96ecaeefba2bd8500e960a14f2fcca2fca58f762e0ac06acabc4d597a8451e75"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rainy-cafe",
+   "name": "Rainy cafe",
+   "author": "hrusyd",
+   "license": "MIT",
+   "homepage": "https://github.com/hrusyd/animated-pixel-art-studio",
+   "about": "A small cafe in the rain. Animated.",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/hrusyd/animated-pixel-art-studio/609dd5beb96ccffe0ae6d92e2a2af4485a431b85/docs/gallery/rainy-cafe.gif",
+      "sha256": "42d2a391d4482f402c0ae9eb3da80c049ba3c7fce6193303345cd84fa7ce6e72"
+     }
+    ]
+   }
+  },
+  {
+   "id": "highland",
+   "name": "Highland village",
+   "author": "hrusyd",
+   "license": "MIT",
+   "homepage": "https://github.com/hrusyd/animated-pixel-art-studio",
+   "about": "Mountains, water and drifting clouds. Animated.",
+   "states": {
+    "idle": [
+     {
+      "url": "https://raw.githubusercontent.com/hrusyd/animated-pixel-art-studio/609dd5beb96ccffe0ae6d92e2a2af4485a431b85/docs/gallery/highland.gif",
+      "sha256": "a3223f79393019d55ca086ff3c0ff2874e5cc0f89479119f6cd56a68167764c5"
+     }
+    ]
+   }
+  }
+ ]
+}
