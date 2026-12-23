@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Tools
         run: pacman -Syu --noconfirm --needed base-devel git github-cli python-pytest desktop-file-utils ttf-dejavu
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the package
         run: |
           useradd -m builder
@@ -40,7 +40,7 @@ jobs:
           test -e /usr/lib/qt6/plugins/platforms/libqwayland.so -o -e /usr/lib/qt6/plugins/platforms/libqwayland-generic.so
           desktop-file-validate /usr/share/applications/o3c-studio.desktop
           udevadm verify /usr/lib/udev/rules.d/70-o3c-studio.rules
-          systemd-analyze verify --user --man=no /usr/lib/systemd/user/o3c-screen.service
+          mkdir -p /tmp/run; XDG_RUNTIME_DIR=/tmp/run systemd-analyze verify --user --man=no /usr/lib/systemd/user/o3c-screen.service
       - uses: actions/upload-artifact@v4
         with:
           name: o3c-studio
